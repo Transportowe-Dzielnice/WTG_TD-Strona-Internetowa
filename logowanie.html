@@ -1,0 +1,61 @@
+
+-- WTG + TD: wspólna baza użytkowników
+
+create table public.profiles (
+  id uuid primary key references auth.users(id)
+    on delete cascade,
+  display_name text not null default 'Użytkownik',
+  role text not null default 'user'
+    check (role in (
+      'owner',
+      'board',
+      'admin',
+      'moderator',
+      'dispatcher',
+      'driver',
+      'employee',
+      'user'
+    )),
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+-- Użytkownik widzi tylko swój profil
+create policy "Read own profile"
+on public.profiles
+for select
+to authenticated
+using (auth.uid() = id);
+
+-- Konto tworzy się automatycznie po rejestracji
+create or replace function public.create_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.profiles (id, display_name, role)
+  values (
+    new.id,
+    coalesce(
+      nullif(new.raw_user_meta_data ->> 'display_name', ''),
+      'Użytkownik'
+    ),
+    'user'
+  );
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute procedure public.create_profile();
+
+-- Użytkownik może zmieniać tylko nazwę wyświetlaną.
+revoke update on public.profiles from authenticated;
+grant update (display_name) on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
+
+-- Dostęp do profilu wyłącznie dla właściciela konta.
