@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel użytkownika</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-box">
+  <h1>Panel użytkownika</h1>
+  <h2>WTG + Transportowe Dzielnice</h2>
+
+  <p id="account">Sprawdzanie konta...</p>
+  <p id="role"></p>
+
+  <div id="modules">
+    <a href="index.html">Strona główna</a>
+    <a href="login.html">Logowanie</a>
+  </div>
+
+  <button id="logout">Wyloguj się</button>
+</div>
+
+<script type="module">
+import { createClient } from
+  "https://esm.sh/@supabase/supabase-js@2";
+
+import {
+  SUPABASE_URL,
+  SUPABASE_KEY
+} from "./config.js";
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const account = document.getElementById("account");
+const roleElement = document.getElementById("role");
+
+async function loadPanel() {
+  const { data: { user }, error } =
+    await supabase.auth.getUser();
+
+  if (error || !user) {
+    window.location.replace("./login.html");
+    return;
+  }
+
+  const { data: profile, error: profileError } =
+    await supabase
+      .from("profiles")
+      .select("display_name, role")
+      .eq("id", user.id)
+      .single();
+
+  if (profileError || !profile) {
+    account.textContent = "Nie udało się pobrać profilu.";
+    return;
+  }
+
+  const roleNames = {
+    owner: "Właściciel",
+    board: "Zarząd",
+    admin: "Administrator",
+    moderator: "Moderator",
+    dispatcher: "Dyspozytor",
+    driver: "Kierowca",
+    employee: "Pracownik",
+    user: "Użytkownik"
+  };
+
+  account.textContent =
+    "Witaj, " + profile.display_name;
+
+  roleElement.textContent =
+    "Twoja rola: " + (roleNames[profile.role] || "Użytkownik");
+}
+
+document.getElementById("logout")
+.addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  window.location.replace("./login.html");
+});
+
+loadPanel();
+</script>
+</body>
+</html>
