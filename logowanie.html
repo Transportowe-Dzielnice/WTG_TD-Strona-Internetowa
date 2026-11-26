@@ -59,3 +59,46 @@ grant update (display_name) on public.profiles to authenticated;
 grant select on public.profiles to authenticated;
 
 -- Dostęp do profilu wyłącznie dla właściciela konta.
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logowanie WTG + TD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-box">
+  <h1>WTG + TD</h1>
+  <p>Wspólny system kont</p>
+
+  <form id="loginForm">
+    <h2>Logowanie</h2>
+    <input id="email" type="email"
+      placeholder="Adres e-mail" required>
+    <input id="password" type="password"
+      placeholder="Hasło" required>
+    <button type="submit">Zaloguj się</button>
+  </form>
+
+  <hr>
+
+  <form id="registerForm">
+    <h2>Utwórz konto</h2>
+    <input id="displayName"
+      placeholder="Nazwa użytkownika" required>
+    <input id="newEmail" type="email"
+      placeholder="Adres e-mail" required>
+    <input id="newPassword" type="password"
+      placeholder="Hasło (minimum 8 znaków)" minlength="8" required>
+    <button type="submit">Zarejestruj się</button>
+  </form>
+
+  <p id="message"></p>
+</div>
+
+<script type="module" src="auth.js"></script>
+</body>
+</html>
